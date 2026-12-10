@@ -19,3 +19,19 @@ main{max-width:1124px;margin:auto;padding:0 28px}.welcome{padding:80px 0 100px;m
 }
 .heat-months{grid-auto-rows:16px;align-items:start;overflow:visible}
 .heat-months span{grid-row:1;align-self:start}
+
+.word-search{margin:15px 0}
+.word-search-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:15px 0 8px}
+.word-search-controls input{flex:1 1 190px;min-width:0;background:#211e2c;color:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit}
+.word-search-controls select{margin:0;min-width:190px}
+.word-search-note{font-size:10px;color:var(--muted);margin:7px 0 15px}
+.word-search-result{display:flex;flex-direction:column;gap:4px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#211e2d;color:var(--muted);font-size:12px}
+.word-search-total{font-size:30px;line-height:1.2;color:var(--year-accent-2)}
+.word-search-variants{margin:7px 0 0;color:#d5c5e8;line-height:1.7;overflow-wrap:anywhere}
+.word-search-months{height:115px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;align-items:end;padding:14px 0 0}
+.word-month{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+.word-month-bar{position:relative;width:100%;max-width:28px;min-height:3px;border-radius:5px 5px 2px 2px;background:var(--year-gradient)}
+.word-month span{font-size:10px;color:var(--muted)}
+.word-month-bar::after{content:attr(data-tooltip);position:absolute;z-index:5;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);padding:7px 9px;border:1px solid #55466d;border-radius:8px;background:#282235;color:#f5edff;font:600 11px/1.3 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 24px #0008;opacity:0;visibility:hidden;pointer-events:none}
+.word-month-bar:hover::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(max-width:600px){.word-search-controls{align-items:stretch}.word-search-controls input,.word-search-controls select,.word-search-controls button{width:100%}.word-search-months{gap:3px}.word-month span{font-size:8px}}
