@@ -18,10 +18,11 @@ function searchWord(data,year,query,mode){
  const tokens=String(query||"").toLowerCase().match(/[a-zа-яё]+/giu)||[];
  if(tokens.length!==1)throw new Error("Введи одно слово без пробелов.");
  const needle=tokens[0],target=mode==="forms"?simpleWordStem(needle):needle;
- const ownId=String(data?.personal_information?.user_id??""),own=ownId?"user"+ownId:null;
+ const ownId=String(data?.personal_information?.user_id??"").replace(/^user/i,"");
+ const isOwn=sender=>String(sender??"").replace(/^user/i,"")===ownId&&ownId!=="";
  const monthly=Array(12).fill(0);let total=0,messages=0;const variants=new Map();
  for(const chat of data?.chats?.list||[])for(const msg of chat.messages||[]){
-  if(msg.type!=="message"||!own||String(msg.from_id??"")!==own)continue;
+  if(msg.type!=="message"||!isOwn(msg.from_id))continue;
   const d=dateParts(msg.date);if(!d||d.year!==year)continue;
   const words=textOf(msg.text).toLowerCase().match(/[a-zа-яё]+/giu)||[];
   let count=0;for(const word of words){const match=mode==="forms"?simpleWordStem(word)===target:word===target;if(match){count++;countMap(variants,word);}}
