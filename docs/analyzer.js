@@ -8,6 +8,27 @@ function countMap(map,key,n=1){map.set(key,(map.get(key)||0)+n);}
 function top(map,n){return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,n);}
 function fmtDuration(sec){sec=Math.max(0,Math.floor(Number(sec)||0));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+" ч "+m+" мин "+s+" с":m?m+" мин "+s+" с":s+" с";}
 function emojisIn(s){const out=[];if(typeof Intl.Segmenter==="function"){const seg=new Intl.Segmenter("ru",{granularity:"grapheme"});for(const x of seg.segment(s)){if(/[\p{Extended_Pictographic}\uFE0F]/u.test(x.segment)||/^[#*0-9]\uFE0F?\u20E3$/u.test(x.segment))out.push(x.segment);}}else{for(const x of s.match(/[\p{Extended_Pictographic}](?:\uFE0F|\u200D[\p{Extended_Pictographic}])*/gu)||[])out.push(x);}return out;}
+
+function simpleWordStem(word){
+ const suffixes=["иями","ями","ами","его","ого","ему","ому","ыми","ими","ее","ие","ые","ое","ей","ий","ый","ой","ем","им","ым","ом","ую","юю","ая","яя","ою","ею","ов","ев","ёв","ам","ям","ах","ях","ы","и","а","я","у","ю","е","о","ь","s","es","ed","ing"];
+ for(const suffix of suffixes){if(word.length-suffix.length>=3&&word.endsWith(suffix))return word.slice(0,-suffix.length);}
+ return word;
+}
+function searchWord(data,year,query,mode){
+ const tokens=String(query||"").toLowerCase().match(/[a-zа-яё]+/giu)||[];
+ if(tokens.length!==1)throw new Error("Введи одно слово без пробелов.");
+ const needle=tokens[0],target=mode==="forms"?simpleWordStem(needle):needle;
+ const ownId=String(data?.personal_information?.user_id??""),own=ownId?"user"+ownId:null;
+ const monthly=Array(12).fill(0);let total=0,messages=0;const variants=new Map();
+ for(const chat of data?.chats?.list||[])for(const msg of chat.messages||[]){
+  if(msg.type!=="message"||!own||String(msg.from_id??"")!==own)continue;
+  const d=dateParts(msg.date);if(!d||d.year!==year)continue;
+  const words=textOf(msg.text).toLowerCase().match(/[a-zа-яё]+/giu)||[];
+  let count=0;for(const word of words){const match=mode==="forms"?simpleWordStem(word)===target:word===target;if(match){count++;countMap(variants,word);}}
+  if(count){total+=count;messages++;monthly[d.month-1]+=count;}
+ }
+ return {query:needle,mode,total,messages,monthly,variants:top(variants,12)};
+}
 function analyzeMessages(data,year){
  const chats=data?.chats?.list||[],ownId=String(data?.personal_information?.user_id??""),own=ownId?"user"+ownId:null;
  const outgoing=[],incoming=[],hours=new Map(),weekdays=new Map(),months=new Map(),days=new Map(),allChats=new Map(),personal=new Map(),groups=new Map(),channels=new Map(),category=new Map(),chatNames=new Map(),personalNames=new Map(),sent=new Map(),received=new Map();
@@ -59,4 +80,4 @@ function analyzeInteractions(data,year){
  return {total_reactions:total,own_reactions:ownReactions,own_reactions_note:"Подсчитаны реакции пользователя, присутствующие в recent экспорта Telegram; полный архив реакций может быть недоступен.",messages_with_reactions:withReactions,top_reactions:top(reactionCounts,20),top_reactors:top(reactors,20),top_reaction_chats:top(chatReactions,10),top_messages:topMessages.slice(0,10),total_replies:totalReplies,top_repliers:top(replies,10),monthly_reactions:Object.fromEntries([...monthly.entries()].sort())};
 }
 async function handleFile(file){try{postMessage({type:"progress",message:"Читаем JSON-файл…"});const raw=await file.text();let data;try{data=JSON.parse(raw);}catch{throw new Error("Не удалось прочитать JSON. Проверь файл экспорта.");}if(!data||!data.chats||!Array.isArray(data.chats.list))throw new Error("Это не похоже на JSON-экспорт Telegram: раздел chats.list не найден.");const years=new Set();let messageCount=0;for(const chat of data.chats.list)for(const m of chat.messages||[]){if(m.type!=="message")continue;const d=dateParts(m.date);if(d){years.add(d.year);messageCount++;}}const sorted=[...years].sort((a,b)=>b-a);if(!sorted.length)throw new Error("В экспорте не найдено сообщений с корректными датами.");postMessage({type:"loaded",years:sorted,default_year:sorted.includes(2026)?2026:sorted[0],chat_count:data.chats.list.length,message_count:messageCount});self.exportData=data;}catch(e){postMessage({type:"error",message:e.message||"Не удалось обработать файл."});}}
-self.onmessage=async e=>{const {type,file,year}=e.data||{};if(type==="load")await handleFile(file);else if(type==="analyze"){try{if(!self.exportData)throw new Error("Сначала загрузи экспорт.");postMessage({type:"progress",message:"Считаем статистику…"});const result={year,messages:analyzeMessages(self.exportData,year),text:analyzeText(self.exportData,year),media:analyzeMedia(self.exportData,year),interactions:analyzeInteractions(self.exportData,year)};postMessage({type:"analyzed",data:result});}catch(err){postMessage({type:"error",message:err.message||"Ошибка анализа."});}}};
+self.onmessage=async e=>{const {type,file,year}=e.data||{};if(type==="load")await handleFile(file);else if(type==="searchWord"){try{if(!self.exportData)throw new Error("Сначала загрузи экспорт.");const result=searchWord(self.exportData,year,query,mode);postMessage({type:"wordSearchResult",data:result});}catch(err){postMessage({type:"wordSearchError",message:err.message||"Ошибка поиска."});}}else if(type==="analyze"){try{if(!self.exportData)throw new Error("Сначала загрузи экспорт.");postMessage({type:"progress",message:"Считаем статистику…"});const result={year,messages:analyzeMessages(self.exportData,year),text:analyzeText(self.exportData,year),media:analyzeMedia(self.exportData,year),interactions:analyzeInteractions(self.exportData,year)};postMessage({type:"analyzed",data:result});}catch(err){postMessage({type:"error",message:err.message||"Ошибка анализа."});}}};
