@@ -12,6 +12,9 @@ dropZone.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)upload
 $("changeFile").addEventListener("click",resetApp);
 $("yearSelect").addEventListener("change",()=>loadYear(Number($("yearSelect").value)));
 exportButton.addEventListener("click",exportCard);
+$("wordSearchButton").addEventListener("click",runWordSearch);
+$("wordSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")runWordSearch();});
+
 function resetApp(){currentData=null;activeFile=null;workerLoaded=false;dashboard.hidden=true;uploadPanel.hidden=false;results.hidden=true;$("changeFile").hidden=true;$("uploadError").textContent="";$("analysisError").textContent="";fileInput.value="";}
 function uploadFile(file){
  $("uploadError").textContent="";
@@ -32,9 +35,28 @@ worker.onmessage=e=>{
   $("subtitle").textContent=fmt(m.message_count)+" сообщений · "+fmt(m.chat_count)+" чатов · "+activeFile.name;
   loadYear(m.default_year);return;
  }
+ if(m.type==="wordSearchResult"){renderWordSearch(m.data);return;}
+ if(m.type==="wordSearchError"){$("wordSearchResult").textContent=m.message;return;}
  if(m.type==="analyzed"){currentData=m.data;render(m.data);results.hidden=false;loading.hidden=true;exportButton.disabled=false;}
 };
 worker.onerror=e=>{$("analysisError").textContent="Ошибка фонового обработчика: "+(e.message||"неизвестная ошибка");loading.hidden=true;};
+
+function runWordSearch(){
+ const query=$("wordSearchInput").value.trim();if(!query){$("wordSearchResult").textContent="Сначала введи слово.";return;}
+ if(!currentData){$("wordSearchResult").textContent="Сначала дождись завершения анализа.";return;}
+ $("wordSearchResult").textContent="Ищем в твоих сообщениях…";$("wordSearchMonths").hidden=true;
+ worker.postMessage({type:"searchWord",year:currentData.year,query,mode:$("wordSearchMode").value});
+}
+function renderWordSearch(data){
+ const root=$("wordSearchResult");root.replaceChildren();
+ const number=document.createElement("strong");number.className="word-search-total";number.textContent=fmt(data.total)+" раз";
+ const description=document.createElement("span");description.textContent="Слово «"+data.query+"» найдено в "+fmt(data.messages)+" сообщениях.";
+ root.append(number,description);
+ if(data.mode==="forms"&&data.variants.length){const variants=document.createElement("p");variants.className="word-search-variants";variants.textContent="Найденные формы: "+data.variants.map(([w,n])=>w+" ("+fmt(n)+")").join(", ");root.append(variants);}
+ const months=$("wordSearchMonths");months.replaceChildren();const max=Math.max(1,...data.monthly);
+ data.monthly.forEach((n,i)=>{const item=document.createElement("div");item.className="word-month";const bar=document.createElement("div");bar.className="word-month-bar";bar.style.height=Math.max(3,n/max*100)+"%";bar.dataset.tooltip=shortMonths[i]+": "+fmt(n);const label=document.createElement("span");label.textContent=shortMonths[i];item.append(bar,label);months.append(item);});
+ months.hidden=false;
+}
 function setYearTheme(year){
  const palettes=[["#a78bfa","#f0a0d4","rgba(126,82,210,.25)","rgba(196,74,151,.20)"],["#68c8d8","#8e9cff","rgba(48,157,184,.24)","rgba(91,102,205,.20)"],["#f0a35e","#e879a8","rgba(201,111,48,.23)","rgba(190,76,126,.19)"],["#72c6a0","#b6d77b","rgba(57,155,111,.23)","rgba(142,173,68,.19)"],["#e28ac8","#a78bfa","rgba(181,79,150,.22)","rgba(110,79,200,.20)"],["#e1bd68","#e58d70","rgba(176,139,52,.23)","rgba(191,91,67,.19)"]];
  const p=palettes[Math.abs(Number(year)||0)%palettes.length],root=document.documentElement;
