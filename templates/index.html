@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telegram Wrapped</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header><div class="brand">telegram <b>wrapped</b></div><span>Локальная обработка экспорта</span></header>
+    <section class="intro" id="uploadPanel">
+      <p class="eyebrow">ТВОЙ ГОД В ПЕРЕПИСКАХ</p>
+      <h1>Год, который<br><span>остался в сообщениях.</span></h1>
+      <p>Загрузи JSON-экспорт Telegram, чтобы посмотреть статистику сообщений, активности, слов, медиа и реакций.</p>
+      <label class="upload" for="fileInput">↑ <strong>Выбрать result.json</strong><small>JSON · до 200 МБ</small></label>
+      <input id="fileInput" type="file" accept=".json,application/json">
+      <p class="privacy">Экспорт обрабатывается локально запущенным приложением в памяти процесса.</p>
+      <p class="error" id="uploadError"></p>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="heading"><div><p class="eyebrow">ТВОЙ TELEGRAM WRAPPED</p><h2>Итоги <span id="yearTitle"></span></h2><p id="subtitle"></p></div>
+        <label>ГОД <select id="yearSelect"></select></label>
+      </div>
+      <p id="analysisError" class="error"></p>
+      <div id="results" hidden>
+        <div class="grid" id="stats"></div>
+        <div class="columns">
+          <section class="panel"><h3>Активность по часам</h3><div id="hours"></div></section>
+          <section class="panel"><h3>Активность по месяцам</h3><div id="months"></div></section>
+        </div>
+        <div class="columns">
+          <section class="panel"><h3>Топ личных чатов</h3><ol id="people"></ol></section>
+          <section class="panel"><h3>Самые активные группы</h3><ol id="groups"></ol></section>
+        </div>
+        <div class="columns">
+          <section class="panel"><h3>Частые слова</h3><div id="words" class="chips"></div></section>
+          <section class="panel"><h3>Любимые эмодзи</h3><div id="emojis" class="chips"></div></section>
+        </div>
+        <section class="panel"><h3>Медиа и реакции</h3><div id="extras" class="grid"></div></section>
+      </div>
+    </section>
+    <footer>TELEGRAM WRAPPED · Твои сообщения. Твой год. Твоя история.</footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
