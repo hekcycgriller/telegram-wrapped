@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11101a">
+<meta name="description" content="Telegram Wrapped — личная статистика Telegram. Экспорт обрабатывается прямо в браузере.">
+<title>Telegram Wrapped</title><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="ambient a"></div><div class="ambient b"></div>
+<header class="topbar"><a class="brand" href="#"><span class="mark">t.</span> telegram <b>wrapped</b></a><div class="top-actions"><span class="local"><i></i> обработка в браузере</span><button id="changeFile" class="ghost" hidden>Другой экспорт</button></div></header>
+<main>
+<section class="welcome" id="uploadPanel">
+ <div class="eyebrow">ТВОЙ ГОД В ПЕРЕПИСКАХ</div><h1>Год, который<br><span>остался в сообщениях.</span></h1>
+ <p class="intro">Твоя личная статистика Telegram: разговоры, активность, слова, реакции и маленькие рекорды.</p>
+ <label class="upload" id="dropZone" for="fileInput"><span class="upload-icon">↑</span><strong>Загрузи экспорт Telegram</strong><span>Перетащи сюда result.json или нажми, чтобы выбрать файл</span><em>JSON · рекомендуем до 200 МБ</em><input id="fileInput" type="file" accept=".json,application/json"></label>
+ <p class="privacy">Файл не отправляется на сервер и не загружается в GitHub. Он обрабатывается локально в памяти вкладки браузера.</p>
+ <p class="privacy">Для больших экспортов может потребоваться несколько гигабайт свободной оперативной памяти.</p>
+ <div class="error" id="uploadError" role="alert"></div>
+</section>
+<section class="dashboard" id="dashboard" hidden>
+ <div class="heading"><div><div class="eyebrow">ТВОЙ TELEGRAM WRAPPED</div><h2>Итоги <span id="yearTitle">2026</span></h2><p class="muted" id="subtitle"></p></div><div class="controls"><label>ГОД ИТОГОВ<select id="yearSelect"></select></label><button id="exportCards" class="export" disabled>↓ Скачать PNG-карточку</button></div></div>
+ <div class="loading" id="loading">Собираем твои итоги…</div><div class="error" id="analysisError"></div>
+ <div id="results" hidden>
+  <div class="stats-grid">
+   <article class="stat primary"><small>Всего сообщений</small><strong id="totalMessages">—</strong><span>входящие и исходящие</span></article>
+   <article class="stat"><small>Отправлено тобой</small><strong id="outgoing">—</strong><span>сообщений</span></article>
+   <article class="stat"><small>Получено от других</small><strong id="incoming">—</strong><span>сообщений</span></article>
+   <article class="stat"><small>Активных дней</small><strong id="activeDays">—</strong><span id="activeDaysFoot">в году</span></article>
+   <article class="stat"><small>Без активности</small><strong id="inactiveDays">—</strong><span>дней</span></article>
+   <article class="stat"><small>Собеседников</small><strong id="interlocutors">—</strong><span>личных чатов</span></article>
+   <article class="stat"><small>Средняя длина</small><strong id="averageLength">—</strong><span>символов в тексте</span></article>
+  </div>
+  <div class="two">
+   <article class="panel"><div class="kicker">РИТМ ОБЩЕНИЯ</div><h3>Когда ты на связи</h3><div class="hour-chart" id="hourChart"></div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div class="highlight"><span>Самый активный час</span><b id="activeHour">—</b></div></article>
+   <article class="panel"><div class="kicker">ПО МЕСЯЦАМ</div><h3>Год в динамике</h3><div class="month-chart" id="monthChart"></div><div class="highlight"><span>Самый активный месяц</span><b id="activeMonth">—</b></div></article>
+  </div>
+  <article class="panel heat"><div class="kicker">КАЛЕНДАРЬ АКТИВНОСТИ</div><h3>Каждый день твоего года</h3><p class="muted">Количество отправленных сообщений по дням. Нажми на ячейку, чтобы посмотреть подробности.</p><div id="heatmapMonths" class="heat-months"></div><div class="heat-layout"><div class="weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div><div id="heatmap" class="heatmap"></div></div><div class="heat-foot"><span>Меньше　▫ ▪ ▪ ▪ ▪　Больше</span><b id="heatSelected">Выбери день</b></div></article>
+  <div class="four">
+   <article class="panel insight"><small>ЛИЧНЫЙ РЕКОРД</small><h3>Самый активный день</h3><strong id="activeDay">—</strong><span id="activeDayCount">—</span></article>
+   <article class="panel insight"><small>ТВОЙ РИТМ</small><h3>Любимый день недели</h3><strong id="activeWeekday">—</strong><span id="activeWeekdayCount">—</span></article>
+   <article class="panel insight"><small>СЕРИЯ</small><h3>Дней подряд с активностью</h3><strong id="longestStreak">—</strong><span>самая длинная серия</span></article>
+   <article class="panel insight"><small>ПАУЗА</small><h3>Самый длинный перерыв</h3><strong id="longestGap">—</strong><span>дней между активными днями</span></article>
+  </div>
+  <div class="section-title">МЕДИА И ВЛОЖЕНИЯ <span>Что было в чатах и каналах за год</span></div>
+  <div class="two">
+   <article class="panel"><div class="kicker">ГОЛОС И ВИДЕОКРУЖКИ</div><h3>Сообщения с длительностью</h3><div class="media-pair"><div><strong id="voiceCount">—</strong><span>голосовых</span><small>макс.: <b id="longestVoice">—</b></small><small>всего: <b id="voiceDuration">—</b></small><small>каналы: <b id="voiceChannels">—</b> · чаты: <b id="voiceChats">—</b></small></div><div><strong id="videoMessageCount">—</strong><span>видеосообщений</span><small>макс.: <b id="longestVideoMessage">—</b></small><small>всего: <b id="videoMessageDuration">—</b></small><small>каналы: <b id="videoMessageChannels">—</b> · чаты: <b id="videoMessageChats">—</b></small></div></div></article>
+   <article class="panel"><div class="kicker">МЕДИАФАЙЛЫ</div><h3>Вложения</h3><div class="media-counts"><div><strong id="photos">—</strong><span>фото</span><small>каналы <b id="photosChannels">—</b> · чаты <b id="photosChats">—</b></small></div><div><strong id="videos">—</strong><span>видео</span><small>каналы <b id="videosChannels">—</b> · чаты <b id="videosChats">—</b></small></div><div><strong id="audio">—</strong><span>аудио</span><small>каналы <b id="audioChannels">—</b> · чаты <b id="audioChats">—</b></small></div><div><strong id="files">—</strong><span>файлы</span><small>каналы <b id="filesChannels">—</b> · чаты <b id="filesChats">—</b></small></div></div></article>
+  </div>
+  <div class="three">
+   <article class="panel"><div class="kicker">СТИКЕРЫ</div><h3>Твои стикеры</h3><strong class="big" id="stickerCount">—</strong><p class="muted">отправлено стикеров</p><div id="stickerTop" class="sticker-top"></div></article>
+   <article class="panel"><div class="kicker">ТВОЙ СЛОВАРЬ</div><h3>Частые слова</h3><div id="wordTop" class="chips"></div><p class="muted">Уникальных слов: <b id="uniqueWords">—</b> · слов в сообщении: <b id="averageWords">—</b></p></article>
+   <article class="panel"><div class="kicker">ЭМОДЗИ В СООБЩЕНИЯХ</div><h3>Любимые эмодзи</h3><div id="emojiTop" class="emoji-list"></div></article>
+  </div>
+  <div class="two">
+   <article class="panel"><div class="kicker">ТВОИ СОБЕСЕДНИКИ</div><h3>Топ-10 личных чатов</h3><ol id="personalTop" class="ranking"></ol></article>
+   <article class="panel"><div class="kicker">ГРУППОВЫЕ ЧАТЫ</div><h3>Самые активные группы</h3><ol id="groupTop" class="ranking"></ol></article>
+  </div>
+  <div class="two">
+   <article class="panel"><div class="kicker">РЕАКЦИИ</div><h3>Что говорили без слов</h3><div id="reactionTop" class="emoji-list"></div><div class="highlight"><span>Реакций на твои сообщения</span><b id="reactionTotal">—</b></div><div class="highlight"><span>Реакций поставлено тобой*</span><b id="ownReactionTotal">—</b></div><p class="muted" id="ownReactionNote"></p><h4>Кто чаще реагировал</h4><ol id="reactorTop" class="ranking"></ol></article>
+   <article class="panel" id="channelsPanel" hidden><div class="kicker">ПУБЛИКАЦИИ</div><h3>Каналы</h3><div class="channel-stats"><strong id="channelCount">—</strong> активных каналов <strong id="channelMessages">—</strong> сообщений</div><ol id="channelTop" class="ranking"></ol></article>
+  </div>
+  <p class="footnote">* Число поставленных тобой реакций считается по доступным записям recent в экспорте и может быть неполным.</p>
+ </div>
+</section>
+</main><footer>TELEGRAM WRAPPED · Твои сообщения. Твой год. Твоя история.</footer>
+<script src="./app.js"></script>
+</body></html>
