@@ -52,6 +52,18 @@
    <article class="panel"><div class="kicker">ТВОЙ СЛОВАРЬ</div><h3>Частые слова</h3><div id="wordTop" class="chips"></div><p class="muted">Уникальных слов: <b id="uniqueWords">—</b> · слов в сообщении: <b id="averageWords">—</b></p></article>
    <article class="panel"><div class="kicker">ЭМОДЗИ В СООБЩЕНИЯХ</div><h3>Любимые эмодзи</h3><div id="emojiTop" class="emoji-list"></div></article>
   </div>
+  <article class="panel word-search" id="wordSearchPanel">
+   <div class="kicker">ПОИСК ПО СЛОВАМ</div><h3>Сколько раз ты это писал?</h3>
+   <p class="muted">Ищи слово в своих исходящих сообщениях за выбранный год.</p>
+   <div class="word-search-controls">
+    <input id="wordSearchInput" type="search" maxlength="60" placeholder="Например, привет" autocomplete="off">
+    <select id="wordSearchMode" aria-label="Режим поиска"><option value="exact">Точное слово</option><option value="forms">Все формы (приблизительно)</option></select>
+    <button id="wordSearchButton" class="export" type="button">Найти</button>
+   </div>
+   <p class="word-search-note">Точный поиск учитывает только отдельное слово. Поиск форм использует приближённое сравнение окончаний и может давать неточные совпадения.</p>
+   <div id="wordSearchResult" class="word-search-result" aria-live="polite"><span>Введи слово, чтобы узнать, сколько раз ты его использовал.</span></div>
+   <div id="wordSearchMonths" class="word-search-months" hidden></div>
+  </article>
   <div class="two">
    <article class="panel"><div class="kicker">ТВОИ СОБЕСЕДНИКИ</div><h3>Топ-10 личных чатов</h3><ol id="personalTop" class="ranking"></ol></article>
    <article class="panel"><div class="kicker">ГРУППОВЫЕ ЧАТЫ</div><h3>Самые активные группы</h3><ol id="groupTop" class="ranking"></ol></article>
