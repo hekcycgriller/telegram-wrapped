@@ -35,17 +35,27 @@ worker.onmessage=e=>{
   $("subtitle").textContent=fmt(m.message_count)+" сообщений · "+fmt(m.chat_count)+" чатов · "+activeFile.name;
   loadYear(m.default_year);return;
  }
- if(m.type==="wordSearchResult"){renderWordSearch(m.data);return;}
- if(m.type==="wordSearchError"){$("wordSearchResult").textContent=m.message;return;}
+ if(m.type==="wordSearchResult"||m.type==="wordSearchError"){
+  const button=$("wordSearchButton");button.disabled=false;button.textContent="Найти";
+  if(m.type==="wordSearchResult")renderWordSearch(m.data);
+  else $("wordSearchResult").textContent=m.message||"Не удалось выполнить поиск.";
+  return;
+ }
  if(m.type==="analyzed"){currentData=m.data;render(m.data);results.hidden=false;loading.hidden=true;exportButton.disabled=false;}
 };
-worker.onerror=e=>{$("analysisError").textContent="Ошибка фонового обработчика: "+(e.message||"неизвестная ошибка");loading.hidden=true;};
+worker.onerror=e=>{$("wordSearchButton").disabled=false;$("wordSearchButton").textContent="Найти";$("analysisError").textContent="Ошибка фонового обработчика: "+(e.message||"неизвестная ошибка");loading.hidden=true;};
 
 function runWordSearch(){
- const query=$("wordSearchInput").value.trim();if(!query){$("wordSearchResult").textContent="Сначала введи слово.";return;}
- if(!currentData){$("wordSearchResult").textContent="Сначала дождись завершения анализа.";return;}
- $("wordSearchResult").textContent="Ищем в твоих сообщениях…";$("wordSearchMonths").hidden=true;
- worker.postMessage({type:"searchWord",year:currentData.year,query,mode:$("wordSearchMode").value});
+ const query=$("wordSearchInput").value.trim();
+ const root=$("wordSearchResult"),button=$("wordSearchButton");
+ if(!query){root.textContent="Сначала введи слово.";return;}
+ if(!workerLoaded){root.textContent="Сначала загрузи экспорт Telegram.";return;}
+ const year=Number($("yearSelect").value);
+ root.textContent="Ищем в твоих сообщениях…";
+ $("wordSearchMonths").hidden=true;
+ button.disabled=true;button.textContent="Ищем…";
+ try{worker.postMessage({type:"searchWord",year,query,mode:$("wordSearchMode").value});}
+ catch(err){button.disabled=false;button.textContent="Найти";root.textContent="Не удалось запустить поиск: "+(err.message||"ошибка");}
 }
 function renderWordSearch(data){
  const root=$("wordSearchResult");root.replaceChildren();
